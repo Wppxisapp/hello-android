@@ -1,25 +1,410 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Hello World</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Kwadrat Eisenhowera</title>
+  <link id="manifest-link" rel="manifest" />
+  <link id="icon-link" rel="icon" type="image/svg+xml" />
   <style>
-    body {
-      margin: 0;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #0f172a;
-      color: #ffffff;
-      font-family: sans-serif;
-      font-size: 32px;
-      font-weight: bold;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #0f172a; color: #f8fafc; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
+    header { padding: 10px 12px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand h1 { font-size: 15px; font-weight: 800; line-height: 1.1; }
+    .brand p { font-size: 10px; color: #38bdf8; }
+    .hdr-btns { display: flex; gap: 6px; }
+    .hbtn { background: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 6px 10px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .hbtn.active { background: #1d4ed8; border-color: #60a5fa; }
+    .axis-top { display: grid; grid-template-columns: 20px 1fr 1fr; text-align: center; font-size: 10px; font-weight: 800; letter-spacing: 0.5px; color: #94a3b8; padding: 4px 6px 0; }
+    .main-wrap { flex: 1; display: grid; grid-template-columns: 20px 1fr; padding: 4px 6px 6px; overflow: hidden; }
+    .axis-left { display: grid; grid-template-rows: 1fr 1fr; align-items: center; justify-items: center; }
+    .axis-left span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 10px; font-weight: 800; letter-spacing: 0.5px; color: #94a3b8; }
+    .matrix { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 6px; height: 100%; overflow: hidden; }
+    .quad { border-radius: 12px; padding: 7px; display: flex; flex-direction: column; overflow: hidden; border: 1.5px solid; cursor: pointer; }
+    .q1 { background: #2b1317; border-color: #ef4444; }
+    .q2 { background: #13223b; border-color: #3b82f6; }
+    .q3 { background: #2b1c11; border-color: #f97316; }
+    .q4 { background: #1e293b; border-color: #64748b; }
+    .q-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid rgba(255,255,255,0.12); padding-bottom: 4px; margin-bottom: 5px; pointer-events: none; }
+    .q-title { font-size: 11px; font-weight: 800; }
+    .q-sub { font-size: 9px; opacity: 0.8; }
+    .q1 .q-title { color: #f87171; }
+    .q2 .q-title { color: #60a5fa; }
+    .q3 .q-title { color: #fb923c; }
+    .q4 .q-title { color: #94a3b8; }
+    .q-plus { font-size: 16px; font-weight: 800; opacity: 0.85; line-height: 1; }
+    .list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }
+    .empty-hint { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 10px; opacity: 0.45; pointer-events: none; padding: 4px; }
+    .task { background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 5px 6px; display: flex; align-items: center; gap: 5px; font-size: 11px; cursor: default; }
+    .task input[type="checkbox"] { width: 15px; height: 15px; accent-color: #38bdf8; flex-shrink: 0; }
+    .task-body { flex: 1; min-width: 0; }
+    .task-text { word-break: break-word; line-height: 1.25; }
+    .task.done .task-text { text-decoration: line-through; opacity: 0.45; }
+    .stars { color: #fbbf24; font-size: 10px; font-weight: 700; display: block; margin-top: 1px; }
+    .t-act { background: none; border: none; color: #94a3b8; font-size: 13px; padding: 2px 3px; cursor: pointer; }
+    dialog { margin: auto; background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 16px; padding: 16px; width: 90%; max-width: 350px; }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
+    dialog h3 { font-size: 15px; margin-bottom: 10px; }
+    dialog input[type="text"], dialog select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; margin-bottom: 12px; }
+    .star-row { display: flex; gap: 6px; margin-bottom: 14px; }
+    .star-btn { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #94a3b8; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .star-btn.sel { border-color: #fbbf24; background: #422006; color: #fbbf24; }
+    .dlg-btns { display: flex; justify-content: flex-end; gap: 8px; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .btn-sec { background: #334155; color: #cbd5e1; }
+    .btn-pri { background: #2563eb; color: #fff; }
+    .status-box { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 12px; margin-bottom: 12px; line-height: 1.4; }
   </style>
 </head>
 <body>
-  Hello World!
+  <header>
+    <div class="brand">
+      <h1>Kwadrat Eisenhowera</h1>
+      <p>Uporządkuj swoje życie</p>
+    </div>
+    <div class="hdr-btns">
+      <button class="hbtn" id="notifBtn" onclick="openNotifDlg()">🔕 Wył.</button>
+    </div>
+  </header>
+
+  <div class="axis-top">
+    <div></div>
+    <div>PILNE</div>
+    <div>NIEPILNE</div>
+  </div>
+
+  <div class="main-wrap">
+    <div class="axis-left">
+      <span>WAŻNE</span>
+      <span>NIEWAŻNE</span>
+    </div>
+
+    <main class="matrix">
+      <section class="quad q1" onclick="handleQuadClick(event, 'q1')">
+        <div class="q-head">
+          <div><div class="q-title">Q1: ZRÓB OD RAZU</div><div class="q-sub">Pilne i Ważne</div></div>
+          <span class="q-plus">+</span>
+        </div>
+        <div class="list" id="list-q1"></div>
+      </section>
+
+      <section class="quad q2" onclick="handleQuadClick(event, 'q2')">
+        <div class="q-head">
+          <div><div class="q-title">Q2: ZAPLANUJ</div><div class="q-sub">Niepilne i Ważne</div></div>
+          <span class="q-plus">+</span>
+        </div>
+        <div class="list" id="list-q2"></div>
+      </section>
+
+      <section class="quad q3" onclick="handleQuadClick(event, 'q3')">
+        <div class="q-head">
+          <div><div class="q-title">Q3: DELEGUJ</div><div class="q-sub">Pilne i Nieważne</div></div>
+          <span class="q-plus">+</span>
+        </div>
+        <div class="list" id="list-q3"></div>
+      </section>
+
+      <section class="quad q4" onclick="handleQuadClick(event, 'q4')">
+        <div class="q-head">
+          <div><div class="q-title">Q4: USUŃ</div><div class="q-sub">Niepilne i Nieważne</div></div>
+          <span class="q-plus">+</span>
+        </div>
+        <div class="list" id="list-q4"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="taskDlg">
+    <h3 id="taskDlgTitle">Nowe zadanie</h3>
+    <input type="text" id="taskText" placeholder="Wpisz treść zadania..." />
+    <div id="importanceWrap">
+      <div style="font-size:12px;color:#cbd5e1;margin-bottom:6px;">Poziom ważności (1–3):</div>
+      <div class="star-row">
+        <button type="button" class="star-btn" data-lvl="1" onclick="setLevel(1)">★ 1</button>
+        <button type="button" class="star-btn" data-lvl="2" onclick="setLevel(2)">★★ 2</button>
+        <button type="button" class="star-btn" data-lvl="3" onclick="setLevel(3)">★★★ 3</button>
+      </div>
+    </div>
+    <div class="dlg-btns">
+      <button type="button" class="btn btn-sec" onclick="taskDlg.close()">Anuluj</button>
+      <button type="button" class="btn btn-pri" onclick="saveTask()">Zapisz</button>
+    </div>
+  </dialog>
+
+  <dialog id="notifDlg">
+    <h3>Powiadomienia (Q1: Pilne i Ważne)</h3>
+    <div class="status-box" id="notifStatus">Status: wyłączone</div>
+    <label style="font-size:12px;color:#cbd5e1;display:block;margin-bottom:6px;">Częstotliwość przypomnień:</label>
+    <select id="intervalSelect">
+      <option value="15">Co 15 minut</option>
+      <option value="30">Co 30 minut</option>
+      <option value="60" selected>Co 1 godzinę (60 min)</option>
+      <option value="120">Co 2 godziny</option>
+      <option value="240">Co 4 godziny</option>
+    </select>
+    <div class="dlg-btns" style="justify-content:space-between;">
+      <button type="button" class="btn btn-sec" onclick="sendTestNotif()">Testuj teraz</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-sec" onclick="disableNotifs()">Wyłącz</button>
+        <button type="button" class="btn btn-pri" onclick="enableNotifs()">Włącz</button>
+      </div>
+    </div>
+    <div style="margin-top:10px;text-align:right;">
+      <button type="button" class="btn btn-sec" style="width:100%;" onclick="notifDlg.close()">Zamknij</button>
+    </div>
+  </dialog>
+
+  <script>
+    const TASKS_KEY = 'eisenhower_tasks_v2';
+    const CFG_KEY = 'eisenhower_cfg_v2';
+
+    let tasks = JSON.parse(localStorage.getItem(TASKS_KEY) || '[]');
+    let cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{"enabled":false,"intervalMin":60,"lastSent":0}');
+
+    let activeQ = 'q1';
+    let editId = null;
+    let selectedLevel = 1;
+    let timerHandle = null;
+
+    // Ikona 4 ćwiartek + Manifest PWA (pod instalację i PWABuilder)
+    (function initPwa() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="96" fill="#0f172a"/>
+        <rect x="44" y="44" width="204" height="204" rx="24" fill="#b91c1c"/>
+        <rect x="264" y="44" width="204" height="204" rx="24" fill="#1d4ed8"/>
+        <rect x="44" y="264" width="204" height="204" rx="24" fill="#c2410c"/>
+        <rect x="264" y="264" width="204" height="204" rx="24" fill="#334155"/>
+        <rect x="76" y="164" width="360" height="184" rx="24" fill="#0f172a" fill-opacity="0.92" stroke="#38bdf8" stroke-width="6"/>
+        <text x="256" y="232" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="800" font-size="36">UPORZĄDKUJ</text>
+        <text x="256" y="276" text-anchor="middle" fill="#38bdf8" font-family="sans-serif" font-weight="700" font-size="32">SWOJE</text>
+        <text x="256" y="320" text-anchor="middle" fill="#fbbf24" font-family="sans-serif" font-weight="800" font-size="36">ŻYCIE</text>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+      document.getElementById('icon-link').href = iconUrl;
+
+      const baseUrl = window.location.href.split('#')[0].split('?')[0];
+      const manifest = {
+        name: 'Kwadrat Eisenhowera',
+        short_name: 'Eisenhower',
+        description: 'Uporządkuj swoje życie - matryca 2x2 zadań i priorytetów',
+        start_url: baseUrl,
+        scope: baseUrl.substring(0, baseUrl.lastIndexOf('/') + 1),
+        display: 'standalone',
+        orientation: 'portrait',
+        background_color: '#0f172a',
+        theme_color: '#0f172a',
+        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      document.getElementById('manifest-link').href = URL.createObjectURL(blob);
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    })();
+
+    function saveAll() {
+      localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+      localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+      render();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function render() {
+      ['q1', 'q2', 'q3', 'q4'].forEach(q => {
+        const container = document.getElementById('list-' + q);
+        container.innerHTML = '';
+        const qTasks = tasks
+          .filter(t => t.q === q)
+          .sort((a, b) => (a.done - b.done) || ((b.level || 1) - (a.level || 1)));
+
+        if (qTasks.length === 0) {
+          container.innerHTML = '<div class="empty-hint">Dotknij ćwiartkę, aby dodać zadanie</div>';
+          return;
+        }
+
+        qTasks.forEach(t => {
+          const item = document.createElement('div');
+          item.className = 'task' + (t.done ? ' done' : '');
+          item.onclick = e => e.stopPropagation();
+
+          const isImportant = (q === 'q1' || q === 'q2');
+          const starsHtml = isImportant ? `<span class="stars">${'★'.repeat(t.level || 1)}</span>` : '';
+
+          item.innerHTML = `
+            <input type="checkbox" ${t.done ? 'checked' : ''} onchange="toggleTask(${t.id})">
+            <div class="task-body" onclick="openEdit(${t.id})">
+              <div class="task-text">${escapeHtml(t.text)}</div>
+              ${starsHtml}
+            </div>
+            <button class="t-act" onclick="deleteTask(${t.id})" aria-label="Usuń">✕</button>
+          `;
+          container.appendChild(item);
+        });
+      });
+
+      const btn = document.getElementById('notifBtn');
+      btn.textContent = cfg.enabled ? `🔔 Co ${cfg.intervalMin}m` : '🔕 Wył.';
+      btn.classList.toggle('active', cfg.enabled);
+    }
+
+    function handleQuadClick(event, q) {
+      if (event.target.closest('.task')) return;
+      openAdd(q);
+    }
+
+    function setLevel(lvl) {
+      selectedLevel = lvl;
+      document.querySelectorAll('.star-btn').forEach(b => {
+        b.classList.toggle('sel', Number(b.dataset.lvl) === lvl);
+      });
+    }
+
+    function openAdd(q) {
+      activeQ = q;
+      editId = null;
+      const names = { q1: 'Q1: Pilne i Ważne', q2: 'Q2: Niepilne i Ważne', q3: 'Q3: Pilne i Nieważne', q4: 'Q4: Niepilne i Nieważne' };
+      document.getElementById('taskDlgTitle').textContent = names[q];
+      document.getElementById('taskText').value = '';
+      document.getElementById('importanceWrap').style.display = (q === 'q1' || q === 'q2') ? 'block' : 'none';
+      setLevel(1);
+      document.getElementById('taskDlg').showModal();
+      setTimeout(() => document.getElementById('taskText').focus(), 50);
+    }
+
+    function openEdit(id) {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      activeQ = t.q;
+      editId = id;
+      document.getElementById('taskDlgTitle').textContent = 'Edytuj zadanie';
+      document.getElementById('taskText').value = t.text;
+      document.getElementById('importanceWrap').style.display = (t.q === 'q1' || t.q === 'q2') ? 'block' : 'none';
+      setLevel(t.level || 1);
+      document.getElementById('taskDlg').showModal();
+    }
+
+    function saveTask() {
+      const text = document.getElementById('taskText').value.trim();
+      if (!text) return;
+      const level = (activeQ === 'q1' || activeQ === 'q2') ? selectedLevel : 1;
+
+      if (editId) {
+        tasks = tasks.map(t => t.id === editId ? { ...t, text, level } : t);
+      } else {
+        tasks.push({ id: Date.now(), text, q: activeQ, level, done: false });
+      }
+      document.getElementById('taskDlg').close();
+      saveAll();
+    }
+
+    function toggleTask(id) {
+      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      saveAll();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveAll();
+    }
+
+    function openNotifDlg() {
+      document.getElementById('intervalSelect').value = String(cfg.intervalMin || 60);
+      updateNotifStatus();
+      document.getElementById('notifDlg').showModal();
+    }
+
+    function updateNotifStatus() {
+      const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+      const q1Count = tasks.filter(t => t.q === 'q1' && !t.done).length;
+      document.getElementById('notifStatus').innerHTML =
+        `Stan: <b>${cfg.enabled ? 'AKTYWNE' : 'WYŁĄCZONE'}</b> (co ${cfg.intervalMin} min)<br>` +
+        `Uprawnienia: <b>${perm}</b> | Aktywne zadania Q1: <b>${q1Count}</b>`;
+    }
+
+    async function enableNotifs() {
+      if (!('Notification' in window)) {
+        alert('Ta przeglądarka nie obsługuje powiadomień.');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') {
+        alert('Zezwól na powiadomienia w ustawieniach Chrome dla tej strony.');
+        updateNotifStatus();
+        return;
+      }
+      cfg.enabled = true;
+      cfg.intervalMin = Number(document.getElementById('intervalSelect').value) || 60;
+      cfg.lastSent = Date.now();
+      saveAll();
+      startScheduler();
+      updateNotifStatus();
+      sendPushNow(true);
+    }
+
+    function disableNotifs() {
+      cfg.enabled = false;
+      saveAll();
+      if (timerHandle) clearInterval(timerHandle);
+      updateNotifStatus();
+    }
+
+    function sendTestNotif() {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        sendPushNow(true);
+      } else {
+        enableNotifs();
+      }
+    }
+
+    async function sendPushNow(force) {
+      const urgentImportant = tasks
+        .filter(t => t.q === 'q1' && !t.done)
+        .sort((a, b) => (b.level || 1) - (a.level || 1));
+
+      if (urgentImportant.length === 0 && !force) return;
+
+      const body = urgentImportant.length > 0
+        ? urgentImportant.map(t => `${'★'.repeat(t.level || 1)} ${t.text}`).join('\n')
+        : 'Brak zaległych zadań w Q1 (Pilne i Ważne).';
+
+      const options = { body, tag: 'eisenhower-q1', renotify: true };
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && reg.showNotification) {
+          reg.showNotification('Kwadrat Eisenhowera — Pilne i Ważne', options);
+        } else {
+          new Notification('Kwadrat Eisenhowera — Pilne i Ważne', options);
+        }
+      } else {
+        new Notification('Kwadrat Eisenhowera — Pilne i Ważne', options);
+      }
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+    }
+
+    function startScheduler() {
+      if (timerHandle) clearInterval(timerHandle);
+      if (!cfg.enabled) return;
+
+      timerHandle = setInterval(() => {
+        if (!cfg.enabled) return;
+        const intervalMs = (cfg.intervalMin || 60) * 60 * 1000;
+        if (Date.now() - (cfg.lastSent || 0) >= intervalMs) {
+          cfg.lastSent = Date.now();
+          localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+          if (Notification.permission === 'granted') {
+            sendPushNow(false);
+          }
+        }
+      }, 30000);
+    }
+
+    render();
+    startScheduler();
+  </script>
 </body>
 </html>
