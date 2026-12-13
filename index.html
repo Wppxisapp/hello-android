@@ -10,11 +10,13 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: #0f172a; color: #f8fafc; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-    header { padding: 10px 12px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .brand h1 { font-size: 16px; font-weight: 800; line-height: 1.15; }
-    .brand p { font-size: 11px; color: #38bdf8; }
-    .hdr-btns { display: flex; gap: 6px; }
-    .hbtn { background: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 7px 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    header { padding: 8px 10px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .brand { min-width: 0; flex: 1; }
+    .brand h1 { font-size: 14px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-bar { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
+    .profile-select { background: #0f172a; color: #38bdf8; border: 1px solid #334155; border-radius: 6px; padding: 3px 6px; font-size: 12px; font-weight: 700; max-width: 170px; cursor: pointer; }
+    .hdr-btns { display: flex; gap: 5px; flex-shrink: 0; }
+    .hbtn { background: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 7px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
     .hbtn.active { background: #1d4ed8; border-color: #60a5fa; }
     .hbtn.synced { background: #065f46; border-color: #34d399; }
     .axis-top { display: grid; grid-template-columns: 22px 1fr 1fr; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.6px; color: #cbd5e1; padding: 5px 8px 0; }
@@ -28,8 +30,8 @@
     .q3 { background: #2b1c11; border-color: #f97316; }
     .q4 { background: #1e293b; border-color: #64748b; }
     .q-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid rgba(255,255,255,0.16); padding-bottom: 6px; margin-bottom: 7px; pointer-events: none; }
-    .q-title { -size: 22px; font-weight: 800; line-height: 1.15; }
-    .q-sub { font-size: 15px; font-weight: 600; opacity: 0.9; margin-top: 2px; }
+    .q-title { font-size: 14px; font-weight: 800; line-height: 1.15; }
+    .q-sub { font-size: 11px; font-weight: 600; opacity: 0.9; margin-top: 2px; }
     .q1 .q-title { color: #fca5a5; }
     .q2 .q-title { color: #93c5fd; }
     .q3 .q-title { color: #fdba74; }
@@ -45,28 +47,38 @@
     .stars { color: #fbbf24; font-size: 12px; font-weight: 800; letter-spacing: 1px; display: block; margin-top: 3px; }
     .t-act { background: none; border: none; color: #94a3b8; font-size: 16px; padding: 2px 4px; cursor: pointer; line-height: 1; }
     .t-act:hover { color: #f87171; }
-    dialog { margin: auto; background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 16px; padding: 18px; width: 92%; max-width: 380px; }
+    dialog { margin: auto; background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 16px; padding: 18px; width: 92%; max-width: 400px; max-height: 90dvh; overflow-y: auto; }
     dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
-    dialog h3 { font-size: 16px; margin-bottom: 12px; }
-    dialog input[type="text"], dialog select { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 12px; }
+    dialog h3 { font-size: 16px; margin-bottom: 10px; }
+    dialog input[type="text"], dialog select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 14px; margin-bottom: 10px; }
     .star-row { display: flex; gap: 8px; margin-bottom: 14px; }
     .star-btn { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #94a3b8; font-weight: 700; font-size: 13px; cursor: pointer; }
     .star-btn.sel { border-color: #fbbf24; background: #422006; color: #fbbf24; }
     .dlg-btns { display: flex; justify-content: flex-end; gap: 8px; }
-    .btn { padding: 9px 15px; border-radius: 8px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .btn { padding: 9px 14px; border-radius: 8px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; }
     .btn-sec { background: #334155; color: #cbd5e1; }
     .btn-pri { background: #2563eb; color: #fff; }
-    .status-box { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 13px; margin-bottom: 12px; line-height: 1.45; }
+    .btn-del { background: #7f1d1d; color: #fecaca; padding: 6px 9px; font-size: 12px; }
+    .status-box { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; font-size: 12px; margin-bottom: 12px; line-height: 1.45; }
+    .prof-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .prof-item { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .prof-item.current { border-color: #38bdf8; background: #0c223a; }
+    .prof-info { flex: 1; min-width: 0; cursor: pointer; }
+    .prof-name { font-size: 14px; font-weight: 700; color: #f8fafc; }
+    .prof-code { font-size: 11px; color: #94a3b8; word-break: break-all; }
+    .add-box { border-top: 1px solid #334155; padding-top: 12px; margin-top: 4px; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
       <h1>Uporządkuj swoje życie</h1>
-      <p>Kwadrat Eisenhowera</p>
+      <div class="profile-bar">
+        <select id="profileSwitcher" class="profile-select" onchange="switchProfile(this.value)" aria-label="Wybierz konto lub listę"></select>
+      </div>
     </div>
     <div class="hdr-btns">
-      <button class="hbtn" id="syncBtn" onclick="openSyncDlg()">☁️ Sync</button>
+      <button class="hbtn" id="syncBtn" onclick="openSyncDlg()">☁️ Profile</button>
       <button class="hbtn" id="notifBtn" onclick="openNotifDlg()">🔕 Wył.</button>
     </div>
   </header>
@@ -136,15 +148,21 @@
   </dialog>
 
   <dialog id="syncDlg">
-    <h3>Synchronizacja w chmurze (Firebase)</h3>
-    <div class="status-box" id="syncStatus">Wpisz ten sam kod na komputerze i telefonie, aby połączyć zadania na żywo.</div>
-    <label style="font-size:13px;color:#cbd5e1;display:block;margin-bottom:6px;">Twój kod synchronizacji (min. 6 znaków):</label>
-    <input type="text" id="syncCodeInput" placeholder="np. moj-kwadrat-2026" />
-    <div class="dlg-btns" style="justify-content:space-between;">
-      <button type="button" class="btn btn-sec" onclick="disconnectSync()">Rozłącz</button>
-      <div style="display:flex;gap:8px;">
+    <h3>Konta i wspólne listy</h3>
+    <div class="status-box">
+      Przełączaj się między tablicami (np. <b>Osobista</b>, <b>Służbowa</b>) lub podaj ten sam kod innej osobie, aby współdzielić zadania na żywo.
+    </div>
+
+    <div style="font-size:12px;font-weight:700;color:#cbd5e1;margin-bottom:6px;">Twoje zapisane profile (kliknij, aby przełączyć):</div>
+    <div class="prof-list" id="profilesList"></div>
+
+    <div class="add-box">
+      <div style="font-size:13px;font-weight:700;color:#38bdf8;margin-bottom:8px;">+ Dodaj nowy profil lub wspólną listę</div>
+      <input type="text" id="newProfName" placeholder="Nazwa (np. Służbowe, Wspólne z Anią)" />
+      <input type="text" id="newProfCode" placeholder="Kod synchronizacji (min. 6 znaków, np. firma-2026)" />
+      <div class="dlg-btns" style="justify-content:space-between;">
         <button type="button" class="btn btn-sec" onclick="syncDlg.close()">Zamknij</button>
-        <button type="button" class="btn btn-pri" onclick="connectSync()">Połącz</button>
+        <button type="button" class="btn btn-pri" onclick="addProfile()">Dodaj i przełącz</button>
       </div>
     </div>
   </dialog>
@@ -189,19 +207,53 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    const TASKS_KEY = 'eisenhower_tasks_v2';
+    const LEGACY_TASKS_KEY = 'eisenhower_tasks_v2';
+    const LEGACY_SYNC_KEY = 'eisenhower_sync_code';
+    const PROFILES_KEY = 'eisenhower_profiles_v1';
+    const ACTIVE_PROF_KEY = 'eisenhower_active_profile_v1';
     const CFG_KEY = 'eisenhower_cfg_v2';
-    const SYNC_KEY = 'eisenhower_sync_code';
 
-    let tasks = JSON.parse(localStorage.getItem(TASKS_KEY) || '[]');
+    // Migracja z poprzedniej wersji (pojedynczy kod -> lista profili)
+    let profiles = JSON.parse(localStorage.getItem(PROFILES_KEY) || 'null');
+    if (!Array.isArray(profiles) || profiles.length === 0) {
+      const oldCode = localStorage.getItem(LEGACY_SYNC_KEY) || '';
+      const oldTasks = JSON.parse(localStorage.getItem(LEGACY_TASKS_KEY) || '[]');
+      if (oldCode) {
+        profiles = [{ id: 'p_default', name: 'Osobiste', code: oldCode }];
+        localStorage.setItem('eisenhower_board_' + oldCode, JSON.stringify(oldTasks));
+      } else {
+        profiles = [{ id: 'p_local', name: 'Osobiste (lokalne)', code: '' }];
+        localStorage.setItem('eisenhower_board_local', JSON.stringify(oldTasks));
+      }
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+    }
+
+    let activeProfileId = localStorage.getItem(ACTIVE_PROF_KEY) || profiles[0].id;
+    if (!profiles.some(p => p.id === activeProfileId)) {
+      activeProfileId = profiles[0].id;
+    }
+
     let cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{"enabled":false,"intervalMin":60,"lastSent":0}');
-    let syncCode = localStorage.getItem(SYNC_KEY) || '';
+    let tasks = [];
     let unsubscribeCloud = null;
 
     let activeQ = 'q1';
     let editId = null;
     let selectedLevel = 1;
     let timerHandle = null;
+
+    function getActiveProfile() {
+      return profiles.find(p => p.id === activeProfileId) || profiles[0];
+    }
+
+    function getStorageKeyForProfile(prof) {
+      return 'eisenhower_board_' + (prof.code ? prof.code : prof.id);
+    }
+
+    function saveProfilesMeta() {
+      localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+      localStorage.setItem(ACTIVE_PROF_KEY, activeProfileId);
+    }
 
     // Ikona 4 ćwiartek + Manifest PWA
     (function initPwa() {
@@ -241,31 +293,40 @@
     })();
 
     async function pushTasksToCloud() {
-      if (!syncCode) return;
+      const prof = getActiveProfile();
+      if (!prof || !prof.code) return;
       try {
-        await setDoc(doc(db, "boards", syncCode), {
+        await setDoc(doc(db, "boards", prof.code), {
           tasks,
           updatedAt: Date.now()
         });
       } catch (e) {
-        alert("Błąd zapisu do Firebase. Upewnij się, że utworzyłeś bazę Firestore Database w trybie testowym.");
+        console.error("Błąd zapisu do chmury:", e);
       }
     }
 
-    function startCloudListener() {
+    function activateCurrentProfile() {
       if (unsubscribeCloud) {
         unsubscribeCloud();
         unsubscribeCloud = null;
       }
-      updateSyncUi();
-      if (!syncCode) return;
 
-      unsubscribeCloud = onSnapshot(doc(db, "boards", syncCode), (snap) => {
+      const prof = getActiveProfile();
+      const sKey = getStorageKeyForProfile(prof);
+      tasks = JSON.parse(localStorage.getItem(sKey) || '[]');
+      render();
+      renderProfileBar();
+
+      if (!prof.code) return;
+
+      unsubscribeCloud = onSnapshot(doc(db, "boards", prof.code), (snap) => {
+        // Upewnij się, że nadal jesteśmy na tym samym profilu
+        if (getActiveProfile().code !== prof.code) return;
         if (snap.exists()) {
           const data = snap.data();
           if (Array.isArray(data.tasks)) {
             tasks = data.tasks;
-            localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+            localStorage.setItem(sKey, JSON.stringify(tasks));
             render();
           }
         } else if (tasks.length > 0) {
@@ -276,50 +337,107 @@
       });
     }
 
-    function updateSyncUi() {
+    function renderProfileBar() {
+      const select = document.getElementById('profileSwitcher');
+      select.innerHTML = '';
+      profiles.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = (p.code ? '☁️ ' : '📱 ') + p.name;
+        if (p.id === activeProfileId) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      const prof = getActiveProfile();
       const btn = document.getElementById('syncBtn');
-      const status = document.getElementById('syncStatus');
-      if (syncCode) {
-        btn.textContent = '☁️ Połączono';
-        btn.classList.add('synced');
-        status.innerHTML = `Połączono na żywo z pokojem: <b>${escapeHtml(syncCode)}</b>.<br>Wpisz ten sam kod na drugim urządzeniu.`;
-      } else {
-        btn.textContent = '☁️ Sync';
-        btn.classList.remove('synced');
-        status.innerHTML = 'Wpisz ten sam kod na komputerze i telefonie, aby połączyć zadania na żywo.';
-      }
+      btn.textContent = `☁️ Konta (${profiles.length})`;
+      btn.classList.toggle('synced', Boolean(prof && prof.code));
     }
 
-    window.openSyncDlg = function() {
-      document.getElementById('syncCodeInput').value = syncCode;
-      updateSyncUi();
-      document.getElementById('syncDlg').showModal();
+    function renderProfilesModalList() {
+      const list = document.getElementById('profilesList');
+      list.innerHTML = '';
+      profiles.forEach(p => {
+        const isCurr = p.id === activeProfileId;
+        const row = document.createElement('div');
+        row.className = 'prof-item' + (isCurr ? ' current' : '');
+
+        const codeLabel = p.code ? `Kod chmury: ${escapeHtml(p.code)}` : 'Tryb offline (bez kodu chmury)';
+        const delBtn = profiles.length > 1
+          ? `<button type="button" class="btn btn-del" onclick="removeProfile('${p.id}')">Usuń</button>`
+          : '';
+
+        row.innerHTML = `
+          <div class="prof-info" onclick="switchProfile('${p.id}', true)">
+            <div class="prof-name">${isCurr ? '✓ ' : ''}${escapeHtml(p.name)}</div>
+            <div class="prof-code">${codeLabel}</div>
+          </div>
+          ${delBtn}
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    window.switchProfile = function(id, closeDialog = false) {
+      if (!profiles.some(p => p.id === id)) return;
+      activeProfileId = id;
+      saveProfilesMeta();
+      activateCurrentProfile();
+      renderProfilesModalList();
+      if (closeDialog) document.getElementById('syncDlg').close();
     };
 
-    window.connectSync = function() {
-      const val = document.getElementById('syncCodeInput').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
-      if (val.length < 6) {
-        alert('Kod musi mieć minimum 6 znaków (litery, cyfry lub myślnik).');
+    window.addProfile = function() {
+      const name = document.getElementById('newProfName').value.trim();
+      const code = document.getElementById('newProfCode').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '');
+
+      if (!name) {
+        alert('Wpisz nazwę profilu (np. Służbowe lub Wspólne).');
         return;
       }
-      syncCode = val;
-      localStorage.setItem(SYNC_KEY, syncCode);
-      startCloudListener();
+      if (code.length < 6) {
+        alert('Kod synchronizacji musi mieć minimum 6 znaków (litery, cyfry lub myślnik).');
+        return;
+      }
+
+      // Jeśli profil z takim kodem już istnieje, po prostu go zaktualizuj i przełącz
+      const existing = profiles.find(p => p.code === code);
+      if (existing) {
+        existing.name = name;
+        activeProfileId = existing.id;
+      } else {
+        const newProf = { id: 'p_' + Date.now(), name, code };
+        profiles.push(newProf);
+        activeProfileId = newProf.id;
+      }
+
+      document.getElementById('newProfName').value = '';
+      document.getElementById('newProfCode').value = '';
+      saveProfilesMeta();
+      activateCurrentProfile();
+      renderProfilesModalList();
       document.getElementById('syncDlg').close();
     };
 
-    window.disconnectSync = function() {
-      syncCode = '';
-      localStorage.removeItem(SYNC_KEY);
-      if (unsubscribeCloud) {
-        unsubscribeCloud();
-        unsubscribeCloud = null;
+    window.removeProfile = function(id) {
+      if (profiles.length <= 1) return;
+      profiles = profiles.filter(p => p.id !== id);
+      if (activeProfileId === id) {
+        activeProfileId = profiles[0].id;
       }
-      updateSyncUi();
+      saveProfilesMeta();
+      activateCurrentProfile();
+      renderProfilesModalList();
+    };
+
+    window.openSyncDlg = function() {
+      renderProfilesModalList();
+      document.getElementById('syncDlg').showModal();
     };
 
     function saveAll(syncToCloud = true) {
-      localStorage.setItem(TASKS_KEY, JSON.stringify(tasks));
+      const prof = getActiveProfile();
+      localStorage.setItem(getStorageKeyForProfile(prof), JSON.stringify(tasks));
       localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
       render();
       if (syncToCloud) pushTasksToCloud();
@@ -436,9 +554,10 @@
     function updateNotifStatus() {
       const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
       const q1Count = tasks.filter(t => t.q === 'q1' && !t.done).length;
+      const profName = getActiveProfile().name;
       document.getElementById('notifStatus').innerHTML =
-        `Stan: <b>${cfg.enabled ? 'AKTYWNE' : 'WYŁĄCZONE'}</b> (co ${cfg.intervalMin} min)<br>` +
-        `Uprawnienia: <b>${perm}</b> | Aktywne zadania Q1: <b>${q1Count}</b>`;
+        `Aktywne konto: <b>${escapeHtml(profName)}</b><br>` +
+        `Stan: <b>${cfg.enabled ? 'AKTYWNE' : 'WYŁĄCZONE'}</b> (co ${cfg.intervalMin} min) | Zadania Q1: <b>${q1Count}</b>`;
     }
 
     window.enableNotifs = async function() {
@@ -483,6 +602,7 @@
 
       if (urgentImportant.length === 0 && !force) return;
 
+      const profName = getActiveProfile().name;
       const body = urgentImportant.length > 0
         ? urgentImportant.map(t => `${'★'.repeat(t.level || 1)} ${t.text}`).join('\n')
         : 'Brak zaległych zadań w Q1 (Pilne i Ważne).';
@@ -491,12 +611,12 @@
       if ('serviceWorker' in navigator) {
         const reg = await navigator.serviceWorker.getRegistration();
         if (reg && reg.showNotification) {
-          reg.showNotification('Uporządkuj swoje życie — Pilne i Ważne', options);
+          reg.showNotification(`${profName} — Pilne i Ważne`, options);
         } else {
-          new Notification('Uporządkuj swoje życie — Pilne i Ważne', options);
+          new Notification(`${profName} — Pilne i Ważne`, options);
         }
       } else {
-        new Notification('Uporządkuj swoje życie — Pilne i Ważne', options);
+        new Notification(`${profName} — Pilne i Ważne`, options);
       }
       if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
     }
@@ -518,8 +638,7 @@
       }, 30000);
     }
 
-    render();
-    startCloudListener();
+    activateCurrentProfile();
     startScheduler();
   </script>
 </body>
