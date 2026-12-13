@@ -10,43 +10,64 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: #0f172a; color: #f8fafc; height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
-    header { padding: 8px 10px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    header { padding: 8px 10px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-shrink: 0; }
     .brand { min-width: 0; flex: 1; }
     .brand h1 { font-size: 14px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .profile-bar { display: flex; align-items: center; gap: 5px; margin-top: 3px; }
-    .profile-select { background: #0f172a; color: #38bdf8; border: 1px solid #334155; border-radius: 6px; padding: 3px 6px; font-size: 12px; font-weight: 700; max-width: 170px; cursor: pointer; }
-    .hdr-btns { display: flex; gap: 5px; flex-shrink: 0; }
-    .hbtn { background: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 7px 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .profile-select { background: #0f172a; color: #38bdf8; border: 1px solid #334155; border-radius: 6px; padding: 3px 6px; font-size: 12px; font-weight: 700; max-width: 155px; cursor: pointer; }
+    .hdr-btns { display: flex; gap: 4px; flex-shrink: 0; }
+    .hbtn { background: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 8px; padding: 7px 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
     .hbtn.active { background: #1d4ed8; border-color: #60a5fa; }
     .hbtn.synced { background: #065f46; border-color: #34d399; }
-    .axis-top { display: grid; grid-template-columns: 22px 1fr 1fr; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.6px; color: #cbd5e1; padding: 5px 8px 0; }
-    .main-wrap { flex: 1; display: grid; grid-template-columns: 22px 1fr; padding: 4px 8px 8px; overflow: hidden; }
+    .axis-top { display: grid; grid-template-columns: 22px 1fr 1fr; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 0.6px; color: #cbd5e1; padding: 4px 8px 0; flex-shrink: 0; }
+    .main-wrap { flex: 1; display: grid; grid-template-columns: 22px 1fr; padding: 4px 8px 6px; overflow: hidden; min-height: 0; }
     .axis-left { display: grid; grid-template-rows: 1fr 1fr; align-items: center; justify-items: center; }
     .axis-left span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 800; letter-spacing: 0.6px; color: #cbd5e1; }
-    .matrix { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px; height: 100%; overflow: hidden; }
-    .quad { border-radius: 14px; padding: 9px; display: flex; flex-direction: column; overflow: hidden; border: 1.5px solid; cursor: pointer; }
+    .matrix { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 7px; height: 100%; overflow: hidden; }
+    .quad { border-radius: 14px; padding: 8px; display: flex; flex-direction: column; overflow: hidden; border: 1.5px solid; cursor: pointer; }
     .q1 { background: #2b1317; border-color: #ef4444; }
     .q2 { background: #13223b; border-color: #3b82f6; }
     .q3 { background: #2b1c11; border-color: #f97316; }
     .q4 { background: #1e293b; border-color: #64748b; }
-    .q-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid rgba(255,255,255,0.16); padding-bottom: 6px; margin-bottom: 7px; pointer-events: none; }
-    .q-title { font-size: 14px; font-weight: 800; line-height: 1.15; }
-    .q-sub { font-size: 11px; font-weight: 600; opacity: 0.9; margin-top: 2px; }
+    .q-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid rgba(255,255,255,0.16); padding-bottom: 5px; margin-bottom: 6px; pointer-events: none; }
+    .q-title { font-size: 13px; font-weight: 800; line-height: 1.15; }
+    .q-sub { font-size: 10px; font-weight: 600; opacity: 0.9; margin-top: 2px; }
     .q1 .q-title { color: #fca5a5; }
     .q2 .q-title { color: #93c5fd; }
     .q3 .q-title { color: #fdba74; }
     .q4 .q-title { color: #cbd5e1; }
-    .q-plus { font-size: 20px; font-weight: 800; opacity: 0.9; line-height: 1; padding-left: 4px; }
-    .list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 2px; }
+    .q-plus { font-size: 19px; font-weight: 800; opacity: 0.9; line-height: 1; padding-left: 4px; }
+    .list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
     .empty-hint { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; opacity: 0.55; pointer-events: none; padding: 6px; }
-    .task { background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 9px 10px; display: flex; align-items: flex-start; gap: 8px; cursor: default; }
+    .task { background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 8px 9px; display: flex; align-items: flex-start; gap: 8px; cursor: default; }
     .task input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: #38bdf8; flex-shrink: 0; cursor: pointer; }
     .task-body { flex: 1; min-width: 0; cursor: pointer; }
-    .task-text { font-size: 15px; font-weight: 500; color: #f8fafc; word-break: break-word; line-height: 1.35; }
+    .task-text { font-size: 15px; font-weight: 500; color: #f8fafc; word-break: break-word; line-height: 1.3; }
     .task.done .task-text { text-decoration: line-through; opacity: 0.45; }
-    .stars { color: #fbbf24; font-size: 12px; font-weight: 800; letter-spacing: 1px; display: block; margin-top: 3px; }
+    .stars { color: #fbbf24; font-size: 12px; font-weight: 800; letter-spacing: 1px; display: block; margin-top: 2px; }
     .t-act { background: none; border: none; color: #94a3b8; font-size: 16px; padding: 2px 4px; cursor: pointer; line-height: 1; }
     .t-act:hover { color: #f87171; }
+
+    /* Piąte okno: cienki pasek zrealizowanych zadań (>1h) na dole ekranu */
+    .archive-bar { background: #1e293b; border-top: 1px solid #334155; padding: 6px 8px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; height: 48px; }
+    .archive-label { font-size: 11px; font-weight: 800; color: #34d399; white-space: nowrap; flex-shrink: 0; }
+    .archive-strip { flex: 1; display: flex; align-items: center; gap: 6px; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; padding-bottom: 2px; }
+    .archive-empty { font-size: 11px; color: #64748b; white-space: nowrap; }
+    .arch-chip { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 4px 8px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; font-size: 13px; color: #cbd5e1; }
+    .arch-chip .q-tag { font-size: 10px; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: #334155; color: #94a3b8; }
+    .arch-chip .arch-txt { text-decoration: line-through; opacity: 0.85; max-width: 190px; overflow: hidden; text-overflow: ellipsis; }
+    .arch-btn { background: none; border: none; color: #94a3b8; font-size: 13px; cursor: pointer; padding: 0 2px; }
+    .arch-btn:hover { color: #f8fafc; }
+
+    /* Statystyki */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; }
+    .stat-card.record { border-color: #eab308; background: #1c1917; }
+    .stat-lbl { font-size: 11px; color: #94a3b8; font-weight: 700; margin-bottom: 4px; }
+    .stat-val { font-size: 22px; font-weight: 800; color: #38bdf8; line-height: 1.1; }
+    .stat-card.record .stat-val { color: #fbbf24; }
+    .stat-sub { font-size: 11px; color: #64748b; margin-top: 3px; }
+
     dialog { margin: auto; background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 16px; padding: 18px; width: 92%; max-width: 400px; max-height: 90dvh; overflow-y: auto; }
     dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
     dialog h3 { font-size: 16px; margin-bottom: 10px; }
@@ -78,8 +99,9 @@
       </div>
     </div>
     <div class="hdr-btns">
-      <button class="hbtn" id="syncBtn" onclick="openSyncDlg()">☁️ Profile</button>
-      <button class="hbtn" id="notifBtn" onclick="openNotifDlg()">🔕 Wył.</button>
+      <button class="hbtn" onclick="openStatsDlg()">📊 Stat.</button>
+      <button class="hbtn" id="syncBtn" onclick="openSyncDlg()">☁️ Konta</button>
+      <button class="hbtn" id="notifBtn" onclick="openNotifDlg()">🔕</button>
     </div>
   </header>
 
@@ -130,6 +152,12 @@
     </main>
   </div>
 
+  <!-- Piąte okno: cienki pasek zrealizowanych zadań po 1h -->
+  <section class="archive-bar" aria-label="Zrealizowane zadania">
+    <div class="archive-label" id="archiveCount">✓ Gotowe (0)</div>
+    <div class="archive-strip" id="archiveList"></div>
+  </section>
+
   <dialog id="taskDlg">
     <h3 id="taskDlgTitle">Nowe zadanie</h3>
     <input type="text" id="taskText" placeholder="Wpisz treść zadania..." />
@@ -144,6 +172,36 @@
     <div class="dlg-btns">
       <button type="button" class="btn btn-sec" onclick="taskDlg.close()">Anuluj</button>
       <button type="button" class="btn btn-pri" onclick="saveTask()">Zapisz</button>
+    </div>
+  </dialog>
+
+  <dialog id="statsDlg">
+    <h3>Statystyki realizacji</h3>
+    <div class="status-box" id="statsProfileInfo"></div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-lbl">TEN TYDZIEŃ (od nd)</div>
+        <div class="stat-val" id="statThisWeek">0</div>
+        <div class="stat-sub" id="statWeekRange">nd – sb</div>
+      </div>
+      <div class="stat-card record">
+        <div class="stat-lbl">MAX NA TYDZIEŃ</div>
+        <div class="stat-val" id="statMaxWeek">0</div>
+        <div class="stat-sub" id="statMaxWeekDiff">Rekord tygodniowy</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-lbl">TEN MIESIĄC</div>
+        <div class="stat-val" id="statThisMonth">0</div>
+        <div class="stat-sub" id="statMonthName">Bieżący miesiąc</div>
+      </div>
+      <div class="stat-card record">
+        <div class="stat-lbl">MAX NA MIESIĄC</div>
+        <div class="stat-val" id="statMaxMonth">0</div>
+        <div class="stat-sub" id="statMaxMonthDiff">Rekord miesięczny</div>
+      </div>
+    </div>
+    <div class="dlg-btns">
+      <button type="button" class="btn btn-sec" style="width:100%;" onclick="statsDlg.close()">Zamknij</button>
     </div>
   </dialog>
 
@@ -207,13 +265,14 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
+    const ONE_HOUR_MS = 60 * 60 * 1000;
     const LEGACY_TASKS_KEY = 'eisenhower_tasks_v2';
     const LEGACY_SYNC_KEY = 'eisenhower_sync_code';
     const PROFILES_KEY = 'eisenhower_profiles_v1';
     const ACTIVE_PROF_KEY = 'eisenhower_active_profile_v1';
     const CFG_KEY = 'eisenhower_cfg_v2';
 
-    // Migracja z poprzedniej wersji (pojedynczy kod -> lista profili)
+    // Migracja z poprzedniej wersji
     let profiles = JSON.parse(localStorage.getItem(PROFILES_KEY) || 'null');
     if (!Array.isArray(profiles) || profiles.length === 0) {
       const oldCode = localStorage.getItem(LEGACY_SYNC_KEY) || '';
@@ -253,6 +312,16 @@
     function saveProfilesMeta() {
       localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
       localStorage.setItem(ACTIVE_PROF_KEY, activeProfileId);
+    }
+
+    // Normalizacja zadań (uzupełnienie doneAt dla starszych wpisów)
+    function normalizeTasks(arr) {
+      return (Array.isArray(arr) ? arr : []).map(t => {
+        if (t.done && !t.doneAt) {
+          return { ...t, doneAt: Date.now() - ONE_HOUR_MS - 1000 };
+        }
+        return t;
+      });
     }
 
     // Ikona 4 ćwiartek + Manifest PWA
@@ -313,19 +382,18 @@
 
       const prof = getActiveProfile();
       const sKey = getStorageKeyForProfile(prof);
-      tasks = JSON.parse(localStorage.getItem(sKey) || '[]');
+      tasks = normalizeTasks(JSON.parse(localStorage.getItem(sKey) || '[]'));
       render();
       renderProfileBar();
 
       if (!prof.code) return;
 
       unsubscribeCloud = onSnapshot(doc(db, "boards", prof.code), (snap) => {
-        // Upewnij się, że nadal jesteśmy na tym samym profilu
         if (getActiveProfile().code !== prof.code) return;
         if (snap.exists()) {
           const data = snap.data();
           if (Array.isArray(data.tasks)) {
-            tasks = data.tasks;
+            tasks = normalizeTasks(data.tasks);
             localStorage.setItem(sKey, JSON.stringify(tasks));
             render();
           }
@@ -350,7 +418,7 @@
 
       const prof = getActiveProfile();
       const btn = document.getElementById('syncBtn');
-      btn.textContent = `☁️ Konta (${profiles.length})`;
+      btn.textContent = `☁️ (${profiles.length})`;
       btn.classList.toggle('synced', Boolean(prof && prof.code));
     }
 
@@ -400,7 +468,6 @@
         return;
       }
 
-      // Jeśli profil z takim kodem już istnieje, po prostu go zaktualizuj i przełącz
       const existing = profiles.find(p => p.code === code);
       if (existing) {
         existing.name = name;
@@ -447,12 +514,18 @@
       return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
+    function isArchived(t, now) {
+      return Boolean(t.done && t.doneAt && (now - t.doneAt >= ONE_HOUR_MS));
+    }
+
     function render() {
+      const now = Date.now();
+
       ['q1', 'q2', 'q3', 'q4'].forEach(q => {
         const container = document.getElementById('list-' + q);
         container.innerHTML = '';
         const qTasks = tasks
-          .filter(t => t.q === q)
+          .filter(t => t.q === q && !isArchived(t, now))
           .sort((a, b) => (a.done - b.done) || ((b.level || 1) - (a.level || 1)));
 
         if (qTasks.length === 0) {
@@ -480,10 +553,95 @@
         });
       });
 
+      // Renderowanie paska zrealizowanych zadań (>1h)
+      const archivedTasks = tasks
+        .filter(t => isArchived(t, now))
+        .sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+
+      document.getElementById('archiveCount').textContent = `✓ Gotowe (${archivedTasks.length})`;
+      const archStrip = document.getElementById('archiveList');
+      archStrip.innerHTML = '';
+
+      if (archivedTasks.length === 0) {
+        archStrip.innerHTML = '<span class="archive-empty">Zadania znikają tu automatycznie po 1h od odznaczenia</span>';
+      } else {
+        archivedTasks.forEach(t => {
+          const chip = document.createElement('div');
+          chip.className = 'arch-chip';
+          chip.innerHTML = `
+            <span class="q-tag">${t.q.toUpperCase()}</span>
+            <span class="arch-txt" title="${escapeHtml(t.text)}">${escapeHtml(t.text)}</span>
+            <button class="arch-btn" onclick="toggleTask(${t.id})" title="Przywróć do kwadratu">↩</button>
+            <button class="arch-btn" onclick="deleteTask(${t.id})" title="Usuń trwale">✕</button>
+          `;
+          archStrip.appendChild(chip);
+        });
+      }
+
       const btn = document.getElementById('notifBtn');
-      btn.textContent = cfg.enabled ? `🔔 Co ${cfg.intervalMin}m` : '🔕 Wył.';
+      btn.textContent = cfg.enabled ? `🔔 ${cfg.intervalMin}m` : '🔕';
       btn.classList.toggle('active', cfg.enabled);
     }
+
+    // Obliczanie statystyk: tydzień liczony od niedzieli (00:00) do niedzieli oraz miesiąc
+    function getSundayWeekStart(ts) {
+      const d = new Date(ts);
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() - d.getDay()); // getDay() === 0 dla niedzieli
+      return d.getTime();
+    }
+
+    function getMonthKey(ts) {
+      const d = new Date(ts);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    window.openStatsDlg = function() {
+      const now = Date.now();
+      const currentWeekStart = getSundayWeekStart(now);
+      const currentMonthKey = getMonthKey(now);
+
+      const weekCounts = {};
+      const monthCounts = {};
+
+      tasks.forEach(t => {
+        if (!t.done || !t.doneAt) return;
+        const wk = getSundayWeekStart(t.doneAt);
+        const mk = getMonthKey(t.doneAt);
+        weekCounts[wk] = (weekCounts[wk] || 0) + 1;
+        monthCounts[mk] = (monthCounts[mk] || 0) + 1;
+      });
+
+      const thisWeekCount = weekCounts[currentWeekStart] || 0;
+      const maxWeekCount = Math.max(thisWeekCount, ...Object.values(weekCounts), 0);
+
+      const thisMonthCount = monthCounts[currentMonthKey] || 0;
+      const maxMonthCount = Math.max(thisMonthCount, ...Object.values(monthCounts), 0);
+
+      const profName = getActiveProfile().name;
+      document.getElementById('statsProfileInfo').innerHTML =
+        `Konto: <b>${escapeHtml(profName)}</b> | Łącznie zrealizowanych: <b>${tasks.filter(t => t.done).length}</b>`;
+
+      document.getElementById('statThisWeek').textContent = thisWeekCount;
+      document.getElementById('statMaxWeek').textContent = maxWeekCount;
+      document.getElementById('statThisMonth').textContent = thisMonthCount;
+      document.getElementById('statMaxMonth').textContent = maxMonthCount;
+
+      const weekStartStr = new Date(currentWeekStart).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' });
+      const weekEndStr = new Date(currentWeekStart + 7 * 24 * 60 * 60 * 1000).toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit' });
+      document.getElementById('statWeekRange').textContent = `nd ${weekStartStr} – nd ${weekEndStr}`;
+
+      const monthLabel = new Date(now).toLocaleDateString('pl-PL', { month: 'long', year: 'numeric' });
+      document.getElementById('statMonthName').textContent = monthLabel;
+
+      document.getElementById('statMaxWeekDiff').textContent =
+        (thisWeekCount > 0 && thisWeekCount >= maxWeekCount) ? 'Nowy rekord!' : `Brakuje: ${Math.max(0, maxWeekCount - thisWeekCount)}`;
+
+      document.getElementById('statMaxMonthDiff').textContent =
+        (thisMonthCount > 0 && thisMonthCount >= maxMonthCount) ? 'Nowy rekord!' : `Brakuje: ${Math.max(0, maxMonthCount - thisMonthCount)}`;
+
+      document.getElementById('statsDlg').showModal();
+    };
 
     window.handleQuadClick = function(event, q) {
       if (event.target.closest('.task')) return;
@@ -529,14 +687,18 @@
       if (editId) {
         tasks = tasks.map(t => t.id === editId ? { ...t, text, level } : t);
       } else {
-        tasks.push({ id: Date.now(), text, q: activeQ, level, done: false });
+        tasks.push({ id: Date.now(), text, q: activeQ, level, done: false, doneAt: null });
       }
       document.getElementById('taskDlg').close();
       saveAll(true);
     };
 
     window.toggleTask = function(id) {
-      tasks = tasks.map(t => t.id === id ? { ...t, done: !t.done } : t);
+      tasks = tasks.map(t => {
+        if (t.id !== id) return t;
+        const nextDone = !t.done;
+        return { ...t, done: nextDone, doneAt: nextDone ? Date.now() : null };
+      });
       saveAll(true);
     };
 
@@ -552,7 +714,6 @@
     };
 
     function updateNotifStatus() {
-      const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
       const q1Count = tasks.filter(t => t.q === 'q1' && !t.done).length;
       const profName = getActiveProfile().name;
       document.getElementById('notifStatus').innerHTML =
@@ -623,9 +784,10 @@
 
     function startScheduler() {
       if (timerHandle) clearInterval(timerHandle);
-      if (!cfg.enabled) return;
-
       timerHandle = setInterval(() => {
+        // Automatyczne odświeżenie widoku co 30s (żeby zadania po 1h same przeniosły się na dolny pasek)
+        render();
+
         if (!cfg.enabled) return;
         const intervalMs = (cfg.intervalMin || 60) * 60 * 1000;
         if (Date.now() - (cfg.lastSent || 0) >= intervalMs) {
