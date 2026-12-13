@@ -1,4 +1,4 @@
-const CACHE = 'eisenhower-v1';
+const CACHE = 'eisenhower-v2';
 const FILES = ['./', './index.html'];
 
 self.addEventListener('install', e => {
