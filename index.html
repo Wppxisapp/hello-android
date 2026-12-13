@@ -24,11 +24,12 @@
     .axis-left { display: grid; grid-template-rows: 1fr 1fr; align-items: center; justify-items: center; }
     .axis-left span { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; font-weight: 800; letter-spacing: 0.6px; color: #cbd5e1; }
     .matrix { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 7px; height: 100%; overflow: hidden; }
-    .quad { border-radius: 14px; padding: 8px; display: flex; flex-direction: column; overflow: hidden; border: 1.5px solid; cursor: pointer; }
+    .quad { border-radius: 14px; padding: 8px; display: flex; flex-direction: column; overflow: hidden; border: 1.5px solid; cursor: pointer; transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease; }
     .q1 { background: #2b1317; border-color: #ef4444; }
     .q2 { background: #13223b; border-color: #3b82f6; }
     .q3 { background: #2b1c11; border-color: #f97316; }
     .q4 { background: #1e293b; border-color: #64748b; }
+    .quad.drag-over { box-shadow: inset 0 0 0 2px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.35); transform: scale(0.99); }
     .q-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 1px solid rgba(255,255,255,0.16); padding-bottom: 5px; margin-bottom: 6px; pointer-events: none; }
     .q-title { font-size: 13px; font-weight: 800; line-height: 1.15; }
     .q-sub { font-size: 10px; font-weight: 600; opacity: 0.9; margin-top: 2px; }
@@ -39,7 +40,8 @@
     .q-plus { font-size: 19px; font-weight: 800; opacity: 0.9; line-height: 1; padding-left: 4px; }
     .list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 2px; }
     .empty-hint { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 12px; opacity: 0.55; pointer-events: none; padding: 6px; }
-    .task { background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 8px 9px; display: flex; align-items: flex-start; gap: 8px; cursor: default; }
+    .task { background: rgba(15, 23, 42, 0.95); border: 1px solid rgba(255,255,255,0.14); border-radius: 10px; padding: 8px 9px; display: flex; align-items: flex-start; gap: 8px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-y; transition: opacity 0.15s ease; }
+    .task.dragging-source { opacity: 0.3; border-style: dashed; border-color: #38bdf8; }
     .task input[type="checkbox"] { width: 18px; height: 18px; margin-top: 2px; accent-color: #38bdf8; flex-shrink: 0; cursor: pointer; }
     .task-body { flex: 1; min-width: 0; cursor: pointer; }
     .task-text { font-size: 15px; font-weight: 500; color: #f8fafc; word-break: break-word; line-height: 1.3; }
@@ -47,6 +49,25 @@
     .stars { color: #fbbf24; font-size: 12px; font-weight: 800; letter-spacing: 1px; display: block; margin-top: 2px; }
     .t-act { background: none; border: none; color: #94a3b8; font-size: 16px; padding: 2px 4px; cursor: pointer; line-height: 1; }
     .t-act:hover { color: #f87171; }
+
+    /* Pływający kafelek podczas przenoszenia */
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      border-radius: 12px;
+      padding: 9px 12px;
+      color: #f8fafc;
+      font-size: 15px;
+      font-weight: 600;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.65);
+      max-width: 240px;
+      transform: translate(-50%, -65%) scale(1.04);
+      opacity: 0.96;
+    }
+    .drag-ghost .ghost-sub { font-size: 10px; color: #38bdf8; font-weight: 800; margin-top: 3px; }
 
     /* Piąte okno: cienki pasek zrealizowanych zadań (>1h) na dole ekranu */
     .archive-bar { background: #1e293b; border-top: 1px solid #334155; padding: 6px 8px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; height: 48px; }
@@ -118,7 +139,7 @@
     </div>
 
     <main class="matrix">
-      <section class="quad q1" onclick="handleQuadClick(event, 'q1')">
+      <section class="quad q1" data-q="q1" onclick="handleQuadClick(event, 'q1')">
         <div class="q-head">
           <div><div class="q-title">Q1: ZRÓB OD RAZU</div><div class="q-sub">Pilne i Ważne</div></div>
           <span class="q-plus">+</span>
@@ -126,7 +147,7 @@
         <div class="list" id="list-q1"></div>
       </section>
 
-      <section class="quad q2" onclick="handleQuadClick(event, 'q2')">
+      <section class="quad q2" data-q="q2" onclick="handleQuadClick(event, 'q2')">
         <div class="q-head">
           <div><div class="q-title">Q2: ZAPLANUJ</div><div class="q-sub">Niepilne i Ważne</div></div>
           <span class="q-plus">+</span>
@@ -134,7 +155,7 @@
         <div class="list" id="list-q2"></div>
       </section>
 
-      <section class="quad q3" onclick="handleQuadClick(event, 'q3')">
+      <section class="quad q3" data-q="q3" onclick="handleQuadClick(event, 'q3')">
         <div class="q-head">
           <div><div class="q-title">Q3: DELEGUJ</div><div class="q-sub">Pilne i Nieważne</div></div>
           <span class="q-plus">+</span>
@@ -142,7 +163,7 @@
         <div class="list" id="list-q3"></div>
       </section>
 
-      <section class="quad q4" onclick="handleQuadClick(event, 'q4')">
+      <section class="quad q4" data-q="q4" onclick="handleQuadClick(event, 'q4')">
         <div class="q-head">
           <div><div class="q-title">Q4: USUŃ</div><div class="q-sub">Niepilne i Nieważne</div></div>
           <span class="q-plus">+</span>
@@ -301,6 +322,10 @@
     let selectedLevel = 1;
     let timerHandle = null;
 
+    // Stan przenoszenia (Long-Press Drag & Drop)
+    let dragState = null;
+    let blockClickUntil = 0;
+
     function getActiveProfile() {
       return profiles.find(p => p.id === activeProfileId) || profiles[0];
     }
@@ -314,7 +339,6 @@
       localStorage.setItem(ACTIVE_PROF_KEY, activeProfileId);
     }
 
-    // Normalizacja zadań (uzupełnienie doneAt dla starszych wpisów)
     function normalizeTasks(arr) {
       return (Array.isArray(arr) ? arr : []).map(t => {
         if (t.done && !t.doneAt) {
@@ -518,6 +542,133 @@
       return Boolean(t.done && t.doneAt && (now - t.doneAt >= ONE_HOUR_MS));
     }
 
+    // --- LONG-PRESS DRAG & DROP ---
+    const QUAD_LABELS = {
+      q1: 'Q1: Zrób od razu',
+      q2: 'Q2: Zaplanuj',
+      q3: 'Q3: Deleguj',
+      q4: 'Q4: Usuń'
+    };
+
+    function clearDragVisuals() {
+      document.querySelectorAll('.quad.drag-over').forEach(el => el.classList.remove('drag-over'));
+      document.querySelectorAll('.task.dragging-source').forEach(el => el.classList.remove('dragging-source'));
+      if (dragState && dragState.ghost) {
+        dragState.ghost.remove();
+      }
+    }
+
+    function startDragging(task, el, clientX, clientY) {
+      dragState.active = true;
+      el.classList.add('dragging-source');
+      if (navigator.vibrate) navigator.vibrate(45);
+
+      const ghost = document.createElement('div');
+      ghost.className = 'drag-ghost';
+      ghost.innerHTML = `<div>${escapeHtml(task.text)}</div><div class="ghost-sub">Przenieś do wybranej ćwiartki</div>`;
+      ghost.style.left = clientX + 'px';
+      ghost.style.top = clientY + 'px';
+      document.body.appendChild(ghost);
+      dragState.ghost = ghost;
+    }
+
+    function updateDragHover(clientX, clientY) {
+      if (!dragState || !dragState.active) return;
+      dragState.ghost.style.left = clientX + 'px';
+      dragState.ghost.style.top = clientY + 'px';
+
+      const targetEl = document.elementFromPoint(clientX, clientY);
+      const quadEl = targetEl ? targetEl.closest('.quad') : null;
+      const targetQ = quadEl ? quadEl.dataset.q : null;
+
+      document.querySelectorAll('.quad').forEach(q => {
+        q.classList.toggle('drag-over', Boolean(targetQ && q.dataset.q === targetQ && targetQ !== dragState.fromQ));
+      });
+
+      const sub = dragState.ghost.querySelector('.ghost-sub');
+      if (sub) {
+        sub.textContent = (targetQ && targetQ !== dragState.fromQ)
+          ? `Upuść w: ${QUAD_LABELS[targetQ]}`
+          : 'Przesuń na inną ćwiartkę';
+      }
+      dragState.targetQ = targetQ;
+    }
+
+    function finishDragging(cancelled = false) {
+      if (!dragState) return;
+      clearTimeout(dragState.timer);
+      const wasActive = dragState.active;
+      const taskId = dragState.taskId;
+      const fromQ = dragState.fromQ;
+      const targetQ = dragState.targetQ;
+
+      clearDragVisuals();
+      dragState = null;
+
+      if (wasActive) {
+        blockClickUntil = Date.now() + 250;
+        if (!cancelled && targetQ && targetQ !== fromQ) {
+          moveTaskToQuad(taskId, targetQ);
+        }
+      }
+    }
+
+    function moveTaskToQuad(id, newQ) {
+      tasks = tasks.map(t => {
+        if (t.id !== id) return t;
+        const needsImportance = (newQ === 'q1' || newQ === 'q2');
+        return {
+          ...t,
+          q: newQ,
+          level: needsImportance ? (t.level || 1) : 1
+        };
+      });
+      if (navigator.vibrate) navigator.vibrate(25);
+      saveAll(true);
+    }
+
+    window.addEventListener('pointermove', e => {
+      if (!dragState) return;
+      if (!dragState.active) {
+        const dx = Math.abs(e.clientX - dragState.startX);
+        const dy = Math.abs(e.clientY - dragState.startY);
+        if (dx > 10 || dy > 10) {
+          // Użytkownik przewija listę — anuluj przytrzymanie
+          clearTimeout(dragState.timer);
+          dragState = null;
+        }
+        return;
+      }
+      e.preventDefault();
+      updateDragHover(e.clientX, e.clientY);
+    }, { passive: false });
+
+    window.addEventListener('pointerup', () => finishDragging(false));
+    window.addEventListener('pointercancel', () => finishDragging(true));
+
+    function attachLongPressDrag(item, task) {
+      item.addEventListener('pointerdown', e => {
+        if (e.button !== undefined && e.button !== 0) return;
+        if (e.target.closest('input') || e.target.closest('button')) return;
+
+        dragState = {
+          taskId: task.id,
+          fromQ: task.q,
+          targetQ: null,
+          startX: e.clientX,
+          startY: e.clientY,
+          active: false,
+          ghost: null,
+          timer: setTimeout(() => {
+            if (dragState && dragState.taskId === task.id) {
+              startDragging(task, item, dragState.startX, dragState.startY);
+            }
+          }, 340)
+        };
+      });
+    }
+    // --- KONIEC LONG-PRESS DRAG & DROP ---
+
     function render() {
       const now = Date.now();
 
@@ -549,6 +700,7 @@
             </div>
             <button class="t-act" onclick="deleteTask(${t.id})" aria-label="Usuń">✕</button>
           `;
+          attachLongPressDrag(item, t);
           container.appendChild(item);
         });
       });
@@ -583,11 +735,11 @@
       btn.classList.toggle('active', cfg.enabled);
     }
 
-    // Obliczanie statystyk: tydzień liczony od niedzieli (00:00) do niedzieli oraz miesiąc
+    // Statystyki (od niedzieli do niedzieli oraz miesięczne)
     function getSundayWeekStart(ts) {
       const d = new Date(ts);
       d.setHours(0, 0, 0, 0);
-      d.setDate(d.getDate() - d.getDay()); // getDay() === 0 dla niedzieli
+      d.setDate(d.getDate() - d.getDay());
       return d.getTime();
     }
 
@@ -644,6 +796,7 @@
     };
 
     window.handleQuadClick = function(event, q) {
+      if (Date.now() < blockClickUntil) return;
       if (event.target.closest('.task')) return;
       openAdd(q);
     };
@@ -668,6 +821,7 @@
     }
 
     window.openEdit = function(id) {
+      if (Date.now() < blockClickUntil) return;
       const t = tasks.find(x => x.id === id);
       if (!t) return;
       activeQ = t.q;
@@ -785,7 +939,6 @@
     function startScheduler() {
       if (timerHandle) clearInterval(timerHandle);
       timerHandle = setInterval(() => {
-        // Automatyczne odświeżenie widoku co 30s (żeby zadania po 1h same przeniosły się na dolny pasek)
         render();
 
         if (!cfg.enabled) return;
